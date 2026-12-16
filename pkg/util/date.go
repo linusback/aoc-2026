@@ -25,23 +25,9 @@ func GetYearDays(args []string) (year string, days []string, err error) {
 }
 
 func getYearDays(current time.Time) (year string, days []string, err error) {
-	var loc *time.Location
-
-	loc, err = time.LoadLocation("EST")
+	y, daysDiff, err := getDaysDiff(current)
 	if err != nil {
-		return year, days, fmt.Errorf("while parsing location: %v", err)
-
-	}
-
-	current = time.Date(current.Year(), current.Month(), current.Day(), current.Hour(), current.Minute(), current.Second(), current.Nanosecond(), loc)
-	start := time.Date(current.Year(), time.November, 30, 0, 0, 0, 0, loc)
-	y := current.Year()
-	if current.Sub(start) < 0 {
-		y -= 1
-	}
-	daysDiff := int64(current.Sub(start) / (24 * time.Hour))
-	if daysDiff > 25 {
-		daysDiff = 25
+		return
 	}
 	days = make([]string, 0, daysDiff)
 	for i := daysDiff; i > 0; i-- {
@@ -49,6 +35,34 @@ func getYearDays(current time.Time) (year string, days []string, err error) {
 	}
 
 	return strconv.Itoa(y), days, nil
+}
+
+func getYearDay(current time.Time) (year, day string, err error) {
+	y, daysDiff, err := getDaysDiff(current)
+	if err != nil {
+		return
+	}
+	return strconv.Itoa(y), strconv.FormatInt(daysDiff, 10), nil
+}
+
+
+func getDaysDiff(current time.Time) (y int, daysDiff int64, err error) {
+	var loc *time.Location
+	
+	loc, err = time.LoadLocation("EST")
+	if err != nil {
+		return y, daysDiff, fmt.Errorf("while parsing location: %v", err)
+
+	}
+
+	current = time.Date(current.Year(), current.Month(), current.Day(), current.Hour(), current.Minute(), current.Second(), current.Nanosecond(), loc)
+	start := time.Date(current.Year(), time.November, 30, 0, 0, 0, 0, loc)
+	y = current.Year()
+	if current.Sub(start) < 0 {
+		y -= 1
+	}
+	daysDiff = min(int64(current.Sub(start)/(24*time.Hour)), 25)
+	return
 }
 
 func GetYearDay(args []string) (year string, days []string, err error) {
@@ -74,28 +88,6 @@ func GetYearDay(args []string) (year string, days []string, err error) {
 		days = []string{day}
 	}
 	return year, days, nil
-}
-
-func getYearDay(current time.Time) (year, day string, err error) {
-	var loc *time.Location
-
-	loc, err = time.LoadLocation("EST")
-	if err != nil {
-		return year, day, fmt.Errorf("while parsing location: %v", err)
-
-	}
-
-	current = time.Date(current.Year(), current.Month(), current.Day(), current.Hour(), current.Minute(), current.Second(), current.Nanosecond(), loc)
-	start := time.Date(current.Year(), time.November, 30, 0, 0, 0, 0, loc)
-	y := current.Year()
-	if current.Sub(start) < 0 {
-		y -= 1
-	}
-	daysDiff := int64(current.Sub(start) / (24 * time.Hour))
-	if daysDiff > 25 {
-		daysDiff = 25
-	}
-	return strconv.Itoa(y), strconv.FormatInt(daysDiff, 10), nil
 }
 
 func hasPassed(year, day string) (err error) {
