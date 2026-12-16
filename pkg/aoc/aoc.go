@@ -4,11 +4,6 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
-	htmltomarkdown "github.com/JohannesKaufmann/html-to-markdown/v2"
-	"github.com/JohannesKaufmann/html-to-markdown/v2/converter"
-	"github.com/linusback/aoc-2026/pkg/errorsx"
-	"github.com/linusback/aoc-2026/pkg/filenames"
-	"github.com/linusback/aoc-2026/pkg/util"
 	"io"
 	"log"
 	"net/http"
@@ -18,6 +13,12 @@ import (
 	"regexp"
 	"strings"
 	"sync"
+
+	htmltomarkdown "github.com/JohannesKaufmann/html-to-markdown/v2"
+	"github.com/JohannesKaufmann/html-to-markdown/v2/converter"
+	"github.com/linusback/aoc-2026/pkg/errorsx"
+	"github.com/linusback/aoc-2026/pkg/filenames"
+	"github.com/linusback/aoc-2026/pkg/util"
 )
 
 type Part string
@@ -252,15 +253,27 @@ func getSessionClient() (*http.Client, error) {
 }
 
 func downloadFileAsync(wg *sync.WaitGroup, errCh chan<- error, client *http.Client, year, day, location, file, endpoint string, handleResp func(io.Writer, io.Reader) (int64, error)) {
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
+	wg.Go(func() {
 		err := downloadFile(client, year, day, location, file, endpoint, handleResp)
-		if err != nil {
-			errCh <- err
+		if err == nil {
 			return
 		}
-	}()
+		if re, ok := errors.AsType[RequestError](err); ok && file == filenames.InputFile {
+			switch re {
+			case http.StatusForbidden, http.StatusBadRequest, http.StatusUnauthorized:
+				err = fmt.Errorf("%v (CHECK SESSION COOKIE)", err)
+			default:
+				err = fmt.Errorf("%v (maybe check session cookie)", err)
+			}
+		}
+		errCh <- fmt.Errorf("error while downloading %s: %w", file, err)
+	})
+}
+
+type RequestError int
+
+func (re RequestError) Error() string {
+	return fmt.Sprintf("failed request status: %d", re)
 }
 
 func downloadFile(client *http.Client, year, day, location, file, endpoint string, handleResp func(io.Writer, io.Reader) (int64, error)) error {
@@ -277,7 +290,7 @@ func downloadFile(client *http.Client, year, day, location, file, endpoint strin
 	}()
 
 	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("failed request status: %d", resp.StatusCode)
+		return RequestError(resp.StatusCode)
 	}
 	f, err := os.OpenFile(location+file, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0664)
 	if err != nil {

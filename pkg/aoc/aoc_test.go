@@ -2,16 +2,17 @@ package aoc
 
 import (
 	"bytes"
-	htmltomarkdown "github.com/JohannesKaufmann/html-to-markdown/v2"
 	"regexp"
 	"strings"
 	"testing"
+
+	htmltomarkdown "github.com/JohannesKaufmann/html-to-markdown/v2"
 )
 
 func Benchmark_StandardConvert(b *testing.B) {
 	b.SetBytes(14000)
 	b.ReportAllocs()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		r := strings.NewReader(testHtml)
 		_, err := htmltomarkdown.ConvertReader(r)
 		if err != nil {
@@ -27,7 +28,7 @@ func Benchmark_RegexConvert(b *testing.B) {
 	if err != nil {
 		b.Error(err)
 	}
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		by := reg.Find(testHtmlBytes)
 		_, err = htmltomarkdown.ConvertReader(bytes.NewReader(by))
 		if err != nil {
@@ -39,7 +40,7 @@ func Benchmark_RegexConvert(b *testing.B) {
 func Benchmark_ConvertOnlyMain(b *testing.B) {
 	b.SetBytes(5677)
 	b.ReportAllocs()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		_, err := htmltomarkdown.ConvertReader(bytes.NewReader(testMainBytes))
 		if err != nil {
 			b.Error(err)
@@ -54,7 +55,7 @@ func Benchmark_ConvertOnlyMain(b *testing.B) {
 //	if err != nil {
 //		b.Error(err)
 //	}
-//	for i := 0; i < b.N; i++ {
+//	for b.Loop() {
 //		by := reg.Find(testHtmlBytes)
 //		_, err = htmltomarkdown.ConvertReader(bytes.NewReader(by))
 //		if err != nil {
