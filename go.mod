@@ -1,10 +1,10 @@
 module github.com/linusback/aoc-2026
 
-go 1.23.3
+go 1.27
 
-require github.com/JohannesKaufmann/html-to-markdown/v2 v2.2.1
+require github.com/JohannesKaufmann/html-to-markdown/v2 v2.5.2
 
 require (
-	github.com/JohannesKaufmann/dom v0.1.1-0.20240706125338-ff9f3b772364 // indirect
-	golang.org/x/net v0.31.0 // indirect
+	github.com/JohannesKaufmann/dom v0.3.1 // indirect
+	golang.org/x/net v0.65.0 // indirect
 )
