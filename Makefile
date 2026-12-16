@@ -7,7 +7,7 @@ GEN_BINARY_NAME=generator
 BENCHMARK="."
 
 YEAR=2026
-DAY=1
+DAY=12
 
 run: run-generator run-solver
 
