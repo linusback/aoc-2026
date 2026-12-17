@@ -12,7 +12,7 @@ const (
 )
 
 func Solve() (solution1, solution2 string, err error) {
-	return solve(inputFile)
+	return solve(inputFile )
 }
 
 // *red* (`r`), *orange* (`o`), *yellow* (`y`), *green* (`g`), *blue* (`b`), and *violet* (`v`)

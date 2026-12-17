@@ -245,6 +245,17 @@ func (p Pos32) Add(b Pos32) Pos32 {
 	return New32(p.Y()+b.Y(), p.X()+b.X())
 }
 
+func (p Pos32) AddCoordinates(y, x uint32) Pos32 {
+	return New32(p.Y()+y, p.X()+x)
+}
+
+func (p Pos32) AddX(x uint32) Pos32 {
+	return New32(p.Y(), p.X()+x)
+}
+func (p Pos32) AddY(y uint32) Pos32 {
+	return New32(p.Y()+y, p.X())
+}
+
 func (p Pos32) Sub(b Pos32) Pos32 {
 	return New32(p.Y()-b.Y(), p.X()-b.X())
 }
@@ -255,6 +266,14 @@ func (p *Pos32) AddSelf(o Pos32) {
 
 func (p *Pos32) SubSelf(o Pos32) {
 	*p = p.Sub(o)
+}
+
+func (p *Pos32) SetY(y uint32) {
+	*p = Pos32(p.X()) | Pos32(y)<<8
+}
+
+func (p *Pos32) SetX(x uint32) {
+	*p = Pos32(x) | Pos32(p.Y())<<8
 }
 
 type Pos struct {
