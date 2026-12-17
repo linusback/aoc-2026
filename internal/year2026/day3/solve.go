@@ -15,10 +15,13 @@ var examples = [...]string{
 	"./internal/year2026/day3/example1.1.txt",
 	"./internal/year2026/day3/example1.2.txt",
 	"./internal/year2026/day3/example1.3.txt",
+	"./internal/year2026/day3/example1.4.txt",
 
 	"./internal/year2026/day3/example2.txt",
 	"./internal/year2026/day3/example5.txt",
+	"./internal/year2026/day3/example7.txt",
 	"./internal/year2026/day3/example30.txt",
+	"./internal/year2026/day3/example196.txt",
 }
 
 func Solve() (solution1, solution2 string, err error) {
@@ -44,40 +47,54 @@ func solve(filename string) (solution1, solution2 string, err error) {
 		return
 	}
 
-	// log.Println(posMap)
+	// log.Println(posMap.MapString())
 	maxPos := posMap.MaxPos
 	curr := position.New32(0, 0)
 	squares := 0
+	squares2 := 0
 	for ; curr.Y() <= maxPos.Y(); curr.AddSelf(down) {
 		for ; curr.X() <= maxPos.X(); curr.AddSelf(right) {
 			if posMap.Map[curr] == '#' {
-				squares += findAllSquares(posMap, curr)
+				s1, s2 := findAllSquares(posMap, curr)
+				squares += s1
+				squares2 += s2
 			}
 			// log.Printf("%v: %c\n", curr, posMap.Map[curr])
 		}
 		curr.SetX(0)
 	}
-	log.Printf("found %d squares\n", squares)
+	// log.Printf("found %d squares, and %d rotated squares\n", squares, squares2)
 
-	return strconv.Itoa(squares), solution2, err
+	return strconv.Itoa(squares), strconv.Itoa(squares2), err
 }
 
-func findAllSquares(posMap squareMap, start position.Pos32) (squares int) {
+func findAllSquares(posMap squareMap, start position.Pos32) (squares, squares2 int) {
 
 	for offset := uint32(1); start.X()+offset <= posMap.MaxPos.X(); offset++ {
-		candidate := start.AddCoordinates(0, offset)
-		if !containsSquare(posMap, candidate) {
-			continue
+		candidate1 := start.AddCoordinates(0, offset)
+		candidate2 := start.AddCoordinates(offset, 0)
+		candidate3 := start.AddCoordinates(offset, offset)
+		if containsSquare(posMap, candidate1) &&
+			containsSquare(posMap, candidate2) &&
+			containsSquare(posMap, candidate3) {
+			squares++
+			squares2++
 		}
-		candidate = start.AddCoordinates(offset, 0)
-		if !containsSquare(posMap, candidate) {
-			continue
+		for rotate := uint32(1); start.Y()+rotate <= posMap.MaxPos.Y(); rotate++ {
+			candidate := start.AddCoordinates(rotate, offset)
+			if !containsSquare(posMap, candidate) {
+				continue
+			}
+			candidate = start.AddCoordinates(offset, 0-rotate)
+			if !containsSquare(posMap, candidate) {
+				continue
+			}
+			candidate = start.AddCoordinates(offset+rotate, offset-rotate)
+			if !containsSquare(posMap, candidate) {
+				continue
+			}
+			squares2++
 		}
-		candidate = start.AddCoordinates(offset, offset)
-		if !containsSquare(posMap, candidate) {
-			continue
-		}
-		squares++
 	}
 	return
 }
